@@ -14,6 +14,10 @@ import { useAccountStore } from '@/stores/account-store';
 
 const TAB_BAR_CONTENT_HEIGHT = Platform.OS === 'ios' ? 54 : 62;
 
+export const unstable_settings = {
+  initialRouteName: 'home',
+};
+
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const bottomInset = Math.max(insets.bottom, Platform.OS === 'ios' ? 0 : 8);
@@ -23,7 +27,6 @@ export default function TabLayout() {
     <>
       <StatusBar style="light" backgroundColor={SCREEN_HEADER_BG} />
       <Tabs
-        initialRouteName="home"
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: TAB_BAR_COLORS.active,

@@ -22,7 +22,7 @@
       "distribution": "store",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.supportticketmaster.com/api"
+        "EXPO_PUBLIC_API_URL": "https://13.49.51.63/api"
       },
       "ios": {
         "resourceClass": "m-medium"

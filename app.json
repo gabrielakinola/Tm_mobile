@@ -7,12 +7,6 @@
     "icon": "./assets/images/tm.png",
     "scheme": "pulsetickets",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/images/Ticketmaster_short.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#000000"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.pulsetickets.app",
@@ -66,7 +60,7 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiBaseUrl": "https://api.supportticketmaster.com/api",
+      "apiBaseUrl": "https://13.49.51.63/api",
       "router": {},
       "eas": {
         "projectId": "b5c45cb3-b415-4683-8119-402b5fded968"
