@@ -14,13 +14,16 @@ import {
   BottomSheetBackdrop,
   BottomSheetModal,
   BottomSheetScrollView,
+  useBottomSheetModalInternal,
   useBottomSheetSpringConfigs,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
+import { Portal } from '@gorhom/portal';
 import { AuthenticationFooter } from '@/components/TransferAuthenticationSheet/AuthenticationFooter';
 import { AuthenticationHeader } from '@/components/TransferAuthenticationSheet/AuthenticationHeader';
 import { AuthenticationIllustration } from '@/components/TransferAuthenticationSheet/AuthenticationIllustration';
 import { OTPInput } from '@/components/TransferAuthenticationSheet/OTPInput';
+import { TransferVerificationBanner } from '@/components/TransferAuthenticationSheet/TransferVerificationBanner';
 import { ArcSpinner } from '@/components/ui/ArcSpinner';
 import { Typography } from '@/components/ui/Typography';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -28,6 +31,11 @@ import { colors, radius, spacing } from '@/theme/tokens';
 const SNAP_POINTS = ['78%'];
 const BACKDROP_OPACITY = 0.45;
 const PREPARE_DELAY_MS = 2000;
+const BANNER_DELAY_MS = 400;
+
+function randomSixDigitCode(): string {
+  return String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
+}
 
 /** Compatible with Transfer's `sheetRef.current?.expand()` call site. */
 export interface TransferAuthenticationSheetRef {
@@ -44,11 +52,15 @@ export const TransferAuthenticationSheet = memo(
   forwardRef<TransferAuthenticationSheetRef, TransferAuthenticationSheetProps>(
     function TransferAuthenticationSheet({ maskedPhone = '******0000', onAuthenticated }, ref) {
       const insets = useSafeAreaInsets();
+      const { hostName } = useBottomSheetModalInternal();
       const sheetRef = useRef<BottomSheetModal>(null);
       const prepareTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+      const bannerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+      const pendingBannerCodeRef = useRef<string | null>(null);
       const [code, setCode] = useState('');
       const [isConfirming, setIsConfirming] = useState(false);
       const [isPreparing, setIsPreparing] = useState(true);
+      const [bannerCode, setBannerCode] = useState<string | null>(null);
 
       const clearPrepareTimeout = useCallback(() => {
         if (prepareTimeoutRef.current) {
@@ -57,25 +69,44 @@ export const TransferAuthenticationSheet = memo(
         }
       }, []);
 
+      const clearBannerTimeout = useCallback(() => {
+        if (bannerTimeoutRef.current) {
+          clearTimeout(bannerTimeoutRef.current);
+          bannerTimeoutRef.current = null;
+        }
+      }, []);
+
       const startPrepareLoading = useCallback(() => {
         clearPrepareTimeout();
+        clearBannerTimeout();
+        setBannerCode(null);
         setIsPreparing(true);
         prepareTimeoutRef.current = setTimeout(() => {
           setIsPreparing(false);
           prepareTimeoutRef.current = null;
+          bannerTimeoutRef.current = setTimeout(() => {
+            setBannerCode(pendingBannerCodeRef.current);
+            bannerTimeoutRef.current = null;
+          }, BANNER_DELAY_MS);
         }, PREPARE_DELAY_MS);
-      }, [clearPrepareTimeout]);
+      }, [clearBannerTimeout, clearPrepareTimeout]);
 
       useEffect(() => {
         return () => {
           clearPrepareTimeout();
+          clearBannerTimeout();
         };
-      }, [clearPrepareTimeout]);
+      }, [clearBannerTimeout, clearPrepareTimeout]);
+
+      const dismissBanner = useCallback(() => {
+        setBannerCode(null);
+      }, []);
 
       useImperativeHandle(
         ref,
         () => ({
           expand: () => {
+            pendingBannerCodeRef.current = randomSixDigitCode();
             startPrepareLoading();
             sheetRef.current?.present();
           },
@@ -131,61 +162,71 @@ export const TransferAuthenticationSheet = memo(
       );
 
       return (
-        <BottomSheetModal
-          ref={sheetRef}
-          snapPoints={SNAP_POINTS}
-          enablePanDownToClose={!isConfirming}
-          enableDynamicSizing={false}
-          animationConfigs={animationConfigs}
-          backdropComponent={renderBackdrop}
-          handleComponent={null}
-          keyboardBehavior="interactive"
-          keyboardBlurBehavior="restore"
-          android_keyboardInputMode="adjustResize"
-          backgroundStyle={styles.sheetBackground}
-          onDismiss={() => {
-            clearPrepareTimeout();
-            setCode('');
-            setIsConfirming(false);
-            setIsPreparing(true);
-          }}
-        >
-          <View style={styles.content}>
-            <AuthenticationHeader onCancel={handleClose} />
+        <>
+          <BottomSheetModal
+            ref={sheetRef}
+            snapPoints={SNAP_POINTS}
+            enablePanDownToClose={!isConfirming}
+            enableDynamicSizing={false}
+            animationConfigs={animationConfigs}
+            backdropComponent={renderBackdrop}
+            handleComponent={null}
+            keyboardBehavior="interactive"
+            keyboardBlurBehavior="restore"
+            android_keyboardInputMode="adjustResize"
+            backgroundStyle={styles.sheetBackground}
+            onDismiss={() => {
+              clearPrepareTimeout();
+              clearBannerTimeout();
+              pendingBannerCodeRef.current = null;
+              setBannerCode(null);
+              setCode('');
+              setIsConfirming(false);
+              setIsPreparing(true);
+            }}
+          >
+            <View style={styles.content}>
+              <AuthenticationHeader onCancel={handleClose} />
 
-            {isPreparing ? (
-              <View style={styles.loadingState} accessibilityLabel="Loading authentication">
-                <ArcSpinner size={44} color={colors.pulse[500]} strokeWidth={4} />
-              </View>
-            ) : (
-              <>
-                <BottomSheetScrollView
-                  contentContainerStyle={styles.scrollContent}
-                  keyboardShouldPersistTaps="handled"
-                  bounces={false}
-                >
-                  <AuthenticationIllustration />
+              {isPreparing ? (
+                <View style={styles.loadingState} accessibilityLabel="Loading authentication">
+                  <ArcSpinner size={44} color={colors.pulse[500]} strokeWidth={4} />
+                </View>
+              ) : (
+                <>
+                  <BottomSheetScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    keyboardShouldPersistTaps="handled"
+                    bounces={false}
+                  >
+                    <AuthenticationIllustration />
 
-                  <View style={styles.form}>
-                    <Typography style={styles.formTitle}>Authenticate Your Account</Typography>
-                    <Typography style={styles.formDescription}>{description}</Typography>
-                    <OTPInput value={code} onChangeText={setCode} />
-                    <View style={styles.spacer} />
-                  </View>
-                </BottomSheetScrollView>
+                    <View style={styles.form}>
+                      <Typography style={styles.formTitle}>Authenticate Your Account</Typography>
+                      <Typography style={styles.formDescription}>{description}</Typography>
+                      <OTPInput value={code} onChangeText={setCode} />
+                      <View style={styles.spacer} />
+                    </View>
+                  </BottomSheetScrollView>
 
-                <AuthenticationFooter
-                  disabled={code.length !== 6}
-                  loading={isConfirming}
-                  bottomInset={insets.bottom}
-                  onConfirm={() => {
-                    void handleConfirm();
-                  }}
-                />
-              </>
-            )}
-          </View>
-        </BottomSheetModal>
+                  <AuthenticationFooter
+                    disabled={code.length !== 6}
+                    loading={isConfirming}
+                    bottomInset={insets.bottom}
+                    onConfirm={() => {
+                      void handleConfirm();
+                    }}
+                  />
+                </>
+              )}
+            </View>
+          </BottomSheetModal>
+          {bannerCode ? (
+            <Portal hostName={hostName}>
+              <TransferVerificationBanner code={bannerCode} onDismiss={dismissBanner} />
+            </Portal>
+          ) : null}
+        </>
       );
     },
   ),

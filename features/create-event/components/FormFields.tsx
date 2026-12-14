@@ -1,4 +1,6 @@
-import { TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { Pressable, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { Image } from 'expo-image';
+import { Image as ImageIcon, Link2 } from 'lucide-react-native';
 import { useKeyboardAwareInputFocus } from '@/components/ui/KeyboardAwareScrollView';
 import { Typography } from '@/components/ui/Typography';
 import {
@@ -155,6 +157,93 @@ export function OrderNumberField({ value, onChangeText, error }: OrderNumberFiel
       {error ? (
         <Typography style={{ color: colors.error[500], fontSize: 12 }}>{error}</Typography>
       ) : null}
+    </View>
+  );
+}
+
+function isHttpUrl(value: string): boolean {
+  return /^https?:\/\/\S+$/i.test(value.trim());
+}
+
+export function SeatMapUrlField({
+  value,
+  preview,
+  onChangeText,
+  onTogglePreview,
+}: {
+  value: string;
+  preview: boolean;
+  onChangeText: (value: string) => void;
+  onTogglePreview: () => void;
+}) {
+  const canPreview = isHttpUrl(value);
+  const showingImage = preview && canPreview;
+
+  return (
+    <View style={{ gap: spacing.xs }}>
+      <Typography style={{ color: colors.white, fontSize: 14, fontWeight: '600' }}>
+        Seat map image URL (optional)
+      </Typography>
+      {showingImage ? (
+        <View
+          style={{
+            borderWidth: 1,
+            borderColor: APP_DARK_SURFACE,
+            borderRadius: radius.md,
+            backgroundColor: APP_INPUT_BG,
+            overflow: 'hidden',
+          }}
+        >
+          <Image
+            source={{ uri: value.trim() }}
+            style={{ width: '100%', height: 200 }}
+            contentFit="contain"
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Show seat map URL"
+            onPress={onTogglePreview}
+            hitSlop={6}
+            style={{ position: 'absolute', top: spacing.sm, right: spacing.sm }}
+          >
+            <View
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: radius.sm,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: 'rgba(0,0,0,0.55)',
+              }}
+            >
+              <Link2 size={16} color={colors.white} strokeWidth={2.2} />
+            </View>
+          </Pressable>
+        </View>
+      ) : (
+        <FormField
+          value={value}
+          onChangeText={onChangeText}
+          placeholder="https://..."
+          autoCapitalize="none"
+          autoCorrect={false}
+          rightAddon={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Preview seat map"
+              disabled={!canPreview}
+              onPress={onTogglePreview}
+              hitSlop={6}
+              style={{ opacity: canPreview ? 1 : 0.35 }}
+            >
+              <ImageIcon size={18} color={colors.pulse[400]} strokeWidth={2.2} />
+            </Pressable>
+          }
+        />
+      )}
+      <Typography style={{ color: APP_DARK_MUTED, fontSize: 12 }}>
+        Filled automatically when you use Ticketmaster lookup and a map is available.
+      </Typography>
     </View>
   );
 }

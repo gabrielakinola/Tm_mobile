@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
-import { Eye, EyeOff, Pencil, Receipt, Ticket, Trash2 } from 'lucide-react-native';
+import { Check, Eye, EyeOff, Pencil, Receipt, Ticket, Trash2 } from 'lucide-react-native';
 import { Typography } from '@/components/ui';
 import {
   APP_CARD_BG,
@@ -33,6 +33,9 @@ export interface ManageEventCardProps {
   onDelete: () => void;
   togglingHidden?: boolean;
   deleting?: boolean;
+  selecting?: boolean;
+  selected?: boolean;
+  onToggleSelected?: () => void;
 }
 
 export function ManageEventCard({
@@ -44,6 +47,9 @@ export function ManageEventCard({
   onDelete,
   togglingHidden = false,
   deleting = false,
+  selecting = false,
+  selected = false,
+  onToggleSelected,
 }: ManageEventCardProps) {
   const isHidden = event.hidden === true;
 
@@ -53,7 +59,7 @@ export function ManageEventCard({
         backgroundColor: APP_CARD_BG,
         borderRadius: radius.md,
         borderWidth: 1,
-        borderColor: APP_DARK_SURFACE,
+        borderColor: selected ? colors.pulse[400] : APP_DARK_SURFACE,
         overflow: 'hidden',
         flexDirection: 'row',
         minHeight: 104,
@@ -66,6 +72,26 @@ export function ManageEventCard({
         contentFit="cover"
         transition={150}
       />
+      {selecting ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: spacing.sm,
+            left: spacing.sm,
+            width: 22,
+            height: 22,
+            borderRadius: radius.full,
+            borderWidth: 2,
+            borderColor: selected ? colors.pulse[400] : colors.white,
+            backgroundColor: selected ? colors.pulse[600] : 'rgba(0,0,0,0.45)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {selected ? <Check size={14} color={colors.white} strokeWidth={3} /> : null}
+        </View>
+      ) : null}
 
       <View style={{ flex: 1, padding: spacing.md, gap: spacing.sm }}>
         <Pressable accessibilityRole="button" onPress={onView} style={{ gap: 2 }}>
@@ -106,45 +132,56 @@ export function ManageEventCard({
           </Typography>
         </Pressable>
 
-        <View
-          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: 'auto' }}
-        >
-          <IconAction
-            label="View"
-            icon={<Ticket size={16} color={colors.pulse[400]} strokeWidth={2.2} />}
-            onPress={onView}
-          />
-          <IconAction
-            label="View receipt"
-            icon={<Receipt size={16} color={colors.pulse[400]} strokeWidth={2.2} />}
-            onPress={onReceipt}
-          />
-          <IconAction
-            label="Edit"
-            icon={<Pencil size={16} color={colors.pulse[400]} strokeWidth={2.2} />}
-            onPress={onEdit}
-          />
-          <IconAction
-            label={isHidden ? 'Unhide' : 'Hide'}
-            icon={
-              isHidden ? (
-                <Eye size={16} color={colors.pulse[400]} strokeWidth={2.2} />
-              ) : (
-                <EyeOff size={16} color={colors.pulse[400]} strokeWidth={2.2} />
-              )
-            }
-            onPress={onToggleHidden}
-            disabled={togglingHidden}
-          />
-          <IconAction
-            label="Delete"
-            icon={<Trash2 size={16} color={colors.error[500]} strokeWidth={2.2} />}
-            onPress={onDelete}
-            destructive
-            disabled={deleting}
-          />
-        </View>
+        {selecting ? null : (
+          <View
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: 'auto' }}
+          >
+            <IconAction
+              label="View"
+              icon={<Ticket size={16} color={colors.pulse[400]} strokeWidth={2.2} />}
+              onPress={onView}
+            />
+            <IconAction
+              label="View receipt"
+              icon={<Receipt size={16} color={colors.pulse[400]} strokeWidth={2.2} />}
+              onPress={onReceipt}
+            />
+            <IconAction
+              label="Edit"
+              icon={<Pencil size={16} color={colors.pulse[400]} strokeWidth={2.2} />}
+              onPress={onEdit}
+            />
+            <IconAction
+              label={isHidden ? 'Unhide' : 'Hide'}
+              icon={
+                isHidden ? (
+                  <Eye size={16} color={colors.pulse[400]} strokeWidth={2.2} />
+                ) : (
+                  <EyeOff size={16} color={colors.pulse[400]} strokeWidth={2.2} />
+                )
+              }
+              onPress={onToggleHidden}
+              disabled={togglingHidden}
+            />
+            <IconAction
+              label="Delete"
+              icon={<Trash2 size={16} color={colors.error[500]} strokeWidth={2.2} />}
+              onPress={onDelete}
+              destructive
+              disabled={deleting}
+            />
+          </View>
+        )}
       </View>
+      {selecting ? (
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={`${selected ? 'Deselect' : 'Select'} ${event.name}`}
+          accessibilityState={{ checked: selected }}
+          onPress={onToggleSelected}
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+        />
+      ) : null}
     </View>
   );
 }

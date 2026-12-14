@@ -31,14 +31,14 @@ export function formatReceiptShortDate(value: string | null | undefined): string
   return `${month}/${day}/${year}`;
 }
 
-/** Event header date: DD/MM/YY */
+/** Event header date: MM/DD/YYYY */
 export function formatReceiptEventDate(value: string | null | undefined): string {
   const parsed = value ? parseEventDateValue(value) : null;
   if (!parsed) return '';
-  const day = String(parsed.getDate()).padStart(2, '0');
   const month = String(parsed.getMonth() + 1).padStart(2, '0');
-  const year = String(parsed.getFullYear()).slice(-2);
-  return `${day}/${month}/${year}`;
+  const day = String(parsed.getDate()).padStart(2, '0');
+  const year = String(parsed.getFullYear());
+  return `${month}/${day}/${year}`;
 }
 
 /** Event header time: HH:MM AM/PM */

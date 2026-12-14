@@ -1,5 +1,6 @@
 import { apiClient } from '@/services/api/client';
 import type { AccessType, DefaultProfileSummary } from '@/services/auth/types';
+import type { MyEventDetail } from '@/services/events/types';
 
 export interface AdminUserSummary {
   id: string;
@@ -159,6 +160,14 @@ export interface GetAdminUserActivityInput {
   date: string;
   sort: AdminUserActivitySort;
   timezoneOffsetMinutes: number;
+}
+
+export async function getAdminUserEventRequest(
+  userId: string,
+  eventId: string,
+): Promise<MyEventDetail> {
+  const response = await apiClient.get<MyEventDetail>(`/admin/users/${userId}/events/${eventId}`);
+  return response.data;
 }
 
 export async function getAdminUserActivityRequest(

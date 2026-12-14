@@ -4,7 +4,6 @@ import { Animated, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { MoreVertical } from 'lucide-react-native';
 import { ViewTicketsScanIcon } from '@/components/icons/ViewTicketsScanIcon';
 import { EventDetailBackButton } from '@/components/navigation/EventDetailBackButton';
 import {
@@ -38,6 +37,7 @@ import {
   type EventDetailTab,
 } from '@/features/my-events/components/EventDetailTabs';
 import { EventDetailTicketCard } from '@/features/my-events/components/EventDetailTicketCard';
+import { EventOrderMenu } from '@/features/my-events/components/EventOrderMenu';
 import { YouGotTicketsCard } from '@/features/my-events/components/YouGotTicketsCard';
 import { getSaleLabel, resolveVenueDisplay } from '@/features/my-events/utils/event-detail';
 import { useEventScreenCaptureTracking } from '@/hooks/events/useEventScreenCaptureTracking';
@@ -243,9 +243,7 @@ export default function MyEventDetailScreen() {
                     x{ticketCount} Tickets
                   </Typography>
                 </View>
-                <Pressable accessibilityRole="button" hitSlop={8}>
-                  <MoreVertical size={22} color={colors.white} />
-                </Pressable>
+                <EventOrderMenu seatMapUrl={event.seatMapUrl} />
               </View>
 
               {event.tickets.map((ticket, index) => (

@@ -5,6 +5,7 @@ import {
   deleteAdminUserRequest,
   extendAdminUserSubscriptionRequest,
   getAdminUserActivityRequest,
+  getAdminUserEventRequest,
   getAdminUserRequest,
   listAdminUsersRequest,
   type AdminUserActivitySort,
@@ -36,6 +37,14 @@ export function useAdminUser(userId: string | undefined) {
     queryKey: [...adminUsersQueryKey, userId],
     queryFn: () => getAdminUserRequest(userId!),
     enabled: Boolean(userId),
+  });
+}
+
+export function useAdminUserEvent(userId: string | undefined, eventId: string | undefined) {
+  return useQuery({
+    queryKey: [...adminUsersQueryKey, userId, 'event', eventId],
+    queryFn: () => getAdminUserEventRequest(userId!, eventId!),
+    enabled: Boolean(userId && eventId),
   });
 }
 

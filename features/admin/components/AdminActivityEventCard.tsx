@@ -80,58 +80,84 @@ function EventCardShell({ imageUrl, children }: { imageUrl: string; children: Re
   );
 }
 
-export function AdminActivityEventCard({ event }: { event: AdminUserActivityEvent }) {
+export function AdminActivityEventCard({
+  event,
+  onPress,
+}: {
+  event: AdminUserActivityEvent;
+  onPress?: () => void;
+}) {
   return (
-    <EventCardShell imageUrl={event.imageUrl}>
-      <Typography
-        style={{ color: colors.white, fontSize: 15, fontWeight: '700' }}
-        numberOfLines={2}
-      >
-        {event.name}
-      </Typography>
-      <Typography style={{ color: APP_DARK_MUTED, fontSize: 13 }} numberOfLines={1}>
-        {event.venue}
-      </Typography>
-      <Typography style={{ color: colors.neutral[400], fontSize: 12 }} numberOfLines={1}>
-        {formatEventDate(event.eventDate)}
-        {event.eventTime ? ` · ${event.eventTime}` : ''}
-      </Typography>
-      {event.lastTransferAt ? (
-        <Typography style={{ color: colors.neutral[500], fontSize: 12 }}>
-          Last transfer {formatClock(event.lastTransferAt)}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`View ${event.name}`}
+      onPress={onPress}
+      disabled={!onPress}
+    >
+      <EventCardShell imageUrl={event.imageUrl}>
+        <Typography
+          style={{ color: colors.white, fontSize: 15, fontWeight: '700' }}
+          numberOfLines={2}
+        >
+          {event.name}
         </Typography>
-      ) : null}
+        <Typography style={{ color: APP_DARK_MUTED, fontSize: 13 }} numberOfLines={1}>
+          {event.venue}
+        </Typography>
+        <Typography style={{ color: colors.neutral[400], fontSize: 12 }} numberOfLines={1}>
+          {formatEventDate(event.eventDate)}
+          {event.eventTime ? ` · ${event.eventTime}` : ''}
+        </Typography>
+        {event.lastTransferAt ? (
+          <Typography style={{ color: colors.neutral[500], fontSize: 12 }}>
+            Last transfer {formatClock(event.lastTransferAt)}
+          </Typography>
+        ) : null}
 
-      <MetricBadge
-        icon={<ArrowLeftRight size={13} color={colors.pulse[300]} strokeWidth={2.4} />}
-        value={event.transferCount}
-      />
-    </EventCardShell>
+        <MetricBadge
+          icon={<ArrowLeftRight size={13} color={colors.pulse[300]} strokeWidth={2.4} />}
+          value={event.transferCount}
+        />
+      </EventCardShell>
+    </Pressable>
   );
 }
 
-export function AdminTopEventCard({ event }: { event: AdminUserTopEvent }) {
+export function AdminTopEventCard({
+  event,
+  onPress,
+}: {
+  event: AdminUserTopEvent;
+  onPress?: () => void;
+}) {
   return (
-    <EventCardShell imageUrl={event.imageUrl}>
-      <Typography
-        style={{ color: colors.white, fontSize: 15, fontWeight: '700' }}
-        numberOfLines={2}
-      >
-        {event.name}
-      </Typography>
-      <Typography style={{ color: APP_DARK_MUTED, fontSize: 13 }} numberOfLines={1}>
-        {event.venue}
-      </Typography>
-      <Typography style={{ color: colors.neutral[400], fontSize: 12 }} numberOfLines={1}>
-        {formatEventDate(event.eventDate)}
-        {event.eventTime ? ` · ${event.eventTime}` : ''}
-      </Typography>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`View ${event.name}`}
+      onPress={onPress}
+      disabled={!onPress}
+    >
+      <EventCardShell imageUrl={event.imageUrl}>
+        <Typography
+          style={{ color: colors.white, fontSize: 15, fontWeight: '700' }}
+          numberOfLines={2}
+        >
+          {event.name}
+        </Typography>
+        <Typography style={{ color: APP_DARK_MUTED, fontSize: 13 }} numberOfLines={1}>
+          {event.venue}
+        </Typography>
+        <Typography style={{ color: colors.neutral[400], fontSize: 12 }} numberOfLines={1}>
+          {formatEventDate(event.eventDate)}
+          {event.eventTime ? ` · ${event.eventTime}` : ''}
+        </Typography>
 
-      <MetricBadge
-        icon={<Camera size={13} color={colors.pulse[300]} strokeWidth={2.4} />}
-        value={event.captureCount}
-      />
-    </EventCardShell>
+        <MetricBadge
+          icon={<Camera size={13} color={colors.pulse[300]} strokeWidth={2.4} />}
+          value={event.captureCount}
+        />
+      </EventCardShell>
+    </Pressable>
   );
 }
 

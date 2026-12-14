@@ -7,11 +7,7 @@ import { CountryFlagBadge } from '@/components/navigation/CountryFlagBadge';
 import { EmptyState, ErrorState, LoadingState, Typography } from '@/components/ui';
 import { APP_DARK_BG } from '@/constants/app-surface';
 import { SCREEN_HEADER_BG } from '@/constants/screen-header';
-import {
-  MY_EVENT_CARD_GAP,
-  MY_EVENT_CARD_SIDE_MARGIN,
-  MyEventCard,
-} from '@/features/my-events/components/MyEventCard';
+import { MyEventCard } from '@/features/my-events/components/MyEventCard';
 import { MyEventsTabs, type MyEventsTabKey } from '@/features/my-events/components/MyEventsTabs';
 import { useMyEventsPrefetch } from '@/hooks/events/useMyEvents';
 import { useAuthStore } from '@/stores/auth-store';
@@ -116,14 +112,13 @@ export default function TicketsScreen() {
           data={events}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <MyEventCard event={item} onPress={() => router.push(`/my-events/${item.id}`)} />
-          )}
-          ItemSeparatorComponent={() => (
-            <View style={{ height: MY_EVENT_CARD_GAP, backgroundColor: APP_DARK_BG }} />
+            <MyEventCard
+              event={item}
+              onPress={() => router.push(`/my-events/${item.id}`)}
+              onViewTickets={() => router.push(`/my-events/tickets/${item.id}`)}
+            />
           )}
           contentContainerStyle={{
-            paddingHorizontal: MY_EVENT_CARD_SIDE_MARGIN,
-            paddingTop: spacing.md,
             paddingBottom: spacing.lg + insets.bottom,
           }}
           showsVerticalScrollIndicator={false}

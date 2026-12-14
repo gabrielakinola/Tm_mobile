@@ -19,6 +19,7 @@ import {
   FormCard,
   FormField,
   OrderNumberField,
+  SeatMapUrlField,
   SectionLabel,
 } from '@/features/create-event/components/FormFields';
 import { TicketmasterSearch } from '@/features/create-event/components/ticketmaster-search';
@@ -169,6 +170,7 @@ export default function CreateEventScreen() {
   const [lng, setLng] = useState('');
   const [timezone, setTimezone] = useState('');
   const [seatMapUrl, setSeatMapUrl] = useState('');
+  const [seatMapPreview, setSeatMapPreview] = useState(false);
   const [currency, setCurrency] = useState('USD');
   const [price, setPrice] = useState('');
   const [fee, setFee] = useState('');
@@ -878,13 +880,11 @@ export default function CreateEventScreen() {
               </Typography>
             </View>
 
-            <FormField
-              label="Seat map image URL (optional)"
+            <SeatMapUrlField
               value={seatMapUrl}
+              preview={seatMapPreview}
               onChangeText={setSeatMapUrl}
-              placeholder="https://..."
-              autoCapitalize="none"
-              hint="Filled automatically when you use Ticketmaster lookup and a map is available."
+              onTogglePreview={() => setSeatMapPreview((current) => !current)}
             />
           </FormCard>
 

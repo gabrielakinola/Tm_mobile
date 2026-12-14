@@ -112,7 +112,15 @@ export default function AdminUserTopEventsScreen() {
             }
           />
         }
-        renderItem={({ item }) => <AdminTopEventCard event={item} />}
+        renderItem={({ item }) => (
+          <AdminTopEventCard
+            event={item}
+            onPress={() => {
+              if (!userId) return;
+              router.push(`/admin/event/${item.id}?userId=${userId}`);
+            }}
+          />
+        )}
         ListEmptyComponent={
           activityQuery.isLoading ? (
             <LoadingState inverted message="Loading top events…" />

@@ -109,7 +109,15 @@ export default function AdminUserTransfersScreen() {
             }
           />
         }
-        renderItem={({ item }) => <AdminActivityEventCard event={item} />}
+        renderItem={({ item }) => (
+          <AdminActivityEventCard
+            event={item}
+            onPress={() => {
+              if (!userId) return;
+              router.push(`/admin/event/${item.id}?userId=${userId}`);
+            }}
+          />
+        )}
         ListEmptyComponent={
           activityQuery.isLoading ? (
             <LoadingState inverted message="Loading transfers…" />
